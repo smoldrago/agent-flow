@@ -1,5 +1,5 @@
 import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 
 const AGENT_FLOW_START = "<!-- agent-flow:start -->";
 const AGENT_FLOW_END = "<!-- agent-flow:end -->";
@@ -18,6 +18,7 @@ function readJson(path) {
 }
 
 function writeJson(path, value) {
+  mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`, "utf8");
 }
 

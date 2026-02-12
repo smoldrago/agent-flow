@@ -118,6 +118,16 @@ test("init writes pi fixer adapter script with executable permission", () => {
   assert.equal(mode, 0o755);
 });
 
+test("init supports custom --config output path", () => {
+  const cwd = makeTmpRepo();
+  const result = runCli(["init", "--config", ".agentflow/profiles/main.json", "--yes"], cwd);
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+
+  assert.ok(existsSync(join(cwd, ".agentflow", "profiles", "main.json")));
+  const report = JSON.parse(readFileSync(join(cwd, ".agentflow", "bootstrap-report.json"), "utf8"));
+  assert.equal(report.outputs.config, ".agentflow/profiles/main.json");
+});
+
 test("init supports requirements-file input", () => {
   const cwd = makeTmpRepo();
   const requirementsPath = join(cwd, "requirements.txt");
