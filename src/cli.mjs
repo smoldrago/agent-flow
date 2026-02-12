@@ -1,4 +1,109 @@
 #!/usr/bin/env node
 
-console.error("agent-flow CLI not implemented yet");
-process.exit(1);
+import { readFileSync } from "node:fs";
+import { isAbsolute, resolve } from "node:path";
+
+import { parseConfigJson } from "./lib/config.mjs";
+import { runAgentLoop } from "./lib/run-loop.mjs";
+
+const LEGACY_FLAGS = new Set([
+  "--max-iterations",
+  "--gate-cmd",
+  "--patch-cmd",
+  "--gate-timeout-ms",
+  "--patch-timeout-ms",
+]);
+
+function usage() {
+  return [
+    "Usage:",
+    "  agent-flow init [options]",
+    "  agent-flow run [--config <path>]",
+    "  agent-flow doctor [--config <path>]",
+  ].join("\n");
+}
+
+function fail(message, exitCode = 1) {
+  console.error(message);
+  process.exit(exitCode);
+}
+
+function parseRunArgs(argv) {
+  const args = {
+    configPath: "agentflow.json",
+  };
+
+  for (let i = 0; i < argv.length; i++) {
+    const token = argv[i];
+
+    if (token === "--config") {
+      args.configPath = argv[++i] || "";
+      continue;
+    }
+
+    if (LEGACY_FLAGS.has(token)) {
+      throw new Error(`Legacy flag removed: ${token}. Use config file policy only.`);
+    }
+
+    throw new Error(`Unknown argument: ${token}`);
+  }
+
+  if (!args.configPath.trim()) {
+    throw new Error("--config must not be empty");
+  }
+
+  return args;
+}
+
+function resolvePath(cwd, targetPath) {
+  return isAbsolute(targetPath) ? targetPath : resolve(cwd, targetPath);
+}
+
+function readAndParseConfig(configPath) {
+  let raw = "";
+  try {
+    raw = readFileSync(configPath, "utf8");
+  } catch {
+    throw new Error(`Cannot read config file: ${configPath}`);
+  }
+
+  return parseConfigJson(raw);
+}
+
+async function handleRun(argv) {
+  const args = parseRunArgs(argv);
+  const cwd = process.cwd();
+  const configPath = resolvePath(cwd, args.configPath);
+  const config = readAndParseConfig(configPath);
+
+  const result = await runAgentLoop(config, { cwd, configPath });
+
+  console.log(`agent loop summary: ${result.summaryPath}`);
+  console.log(`converged: ${result.summary.converged ? "yes" : "no"}`);
+  console.log(`stop reason: ${result.summary.stopReason}`);
+
+  process.exit(result.summary.converged ? 0 : 1);
+}
+
+async function main() {
+  const argv = process.argv.slice(2);
+  const command = argv[0];
+
+  if (!command || command === "-h" || command === "--help") {
+    console.log(usage());
+    process.exit(0);
+  }
+
+  try {
+    if (command === "run") {
+      await handleRun(argv.slice(1));
+      return;
+    }
+
+    throw new Error(`Unknown command: ${command}\n\n${usage()}`);
+  } catch (error) {
+    fail(String(error?.message || error), 1);
+  }
+}
+
+main();
