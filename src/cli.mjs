@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { isAbsolute, resolve } from "node:path";
 
 import { parseConfigJson } from "./lib/config.mjs";
+import { parseInitArgs, loadRequirements, initRepository } from "./lib/init.mjs";
 import { runAgentLoop } from "./lib/run-loop.mjs";
 
 const LEGACY_FLAGS = new Set([
@@ -85,6 +86,23 @@ async function handleRun(argv) {
   process.exit(result.summary.converged ? 0 : 1);
 }
 
+async function handleInit(argv) {
+  const cwd = process.cwd();
+  const args = parseInitArgs(argv);
+  const requirements = loadRequirements(cwd, args);
+
+  const result = initRepository(cwd, {
+    ...args,
+    requirements,
+  });
+
+  console.log(`initialized profile: ${result.profile}`);
+  console.log(`config: ${result.configPath}`);
+  if (result.wroteSpec) {
+    console.log("wrote SPEC.md");
+  }
+}
+
 async function main() {
   const argv = process.argv.slice(2);
   const command = argv[0];
@@ -98,6 +116,11 @@ async function main() {
     if (command === "run") {
       await handleRun(argv.slice(1));
       return;
+    }
+
+    if (command === "init") {
+      await handleInit(argv.slice(1));
+      process.exit(0);
     }
 
     throw new Error(`Unknown command: ${command}\n\n${usage()}`);
