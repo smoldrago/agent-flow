@@ -51,6 +51,33 @@ test("cli run executes loop from config file", () => {
   assert.equal(summary.converged, true);
 });
 
+test("cli run supports custom --config path", () => {
+  const cwd = makeTmpRepo();
+  const configPath = join(cwd, ".agentflow", "profiles", "strict.json");
+  mkdirSync(join(cwd, ".agentflow", "profiles"), { recursive: true });
+  writeFileSync(
+    configPath,
+    JSON.stringify(
+      {
+        version: 1,
+        maxIterations: 1,
+        artifactsDir: "artifacts/agent-flow",
+        stages: {
+          gate: {
+            command: "node -e \"process.exit(0)\"",
+            timeoutMs: 5000,
+          },
+        },
+      },
+      null,
+      2
+    )
+  );
+
+  const result = runCli(["run", "--config", ".agentflow/profiles/strict.json"], cwd);
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+});
+
 test("cli run fails when config is missing", () => {
   const cwd = makeTmpRepo();
   const result = runCli(["run"], cwd);
