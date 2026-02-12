@@ -110,6 +110,31 @@ test("runAgentLoop records fix failure stop reason", async () => {
   assert.equal(result.summary.finalIteration, 1);
 });
 
+test("runAgentLoop exhausts iteration budget when gate keeps failing", async () => {
+  const cwd = makeTmpDir();
+  const config = {
+    version: 1,
+    maxIterations: 2,
+    artifactsDir: "artifacts/agent-flow",
+    stopOnFixFailure: false,
+    stages: {
+      gate: {
+        command: "node -e \"process.exit(1)\"",
+        timeoutMs: 5_000,
+      },
+      fix: {
+        command: "node -e \"process.exit(0)\"",
+        timeoutMs: 5_000,
+      },
+    },
+  };
+
+  const result = await runAgentLoop(config, { cwd, configPath: join(cwd, "agentflow.json") });
+  assert.equal(result.summary.converged, false);
+  assert.equal(result.summary.stopReason, "iteration-budget-exhausted");
+  assert.equal(result.summary.finalIteration, 2);
+});
+
 test("runAgentLoop writes summary and resolved config artifacts", async () => {
   const cwd = makeTmpDir();
   const config = {
