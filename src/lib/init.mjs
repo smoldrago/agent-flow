@@ -86,11 +86,7 @@ function buildConfigForProfile(profile) {
         timeoutMs: 720000,
         env: {},
       },
-      fix: {
-        command: "bash .agentflow/fix-worker-pi.sh",
-        timeoutMs: 1200000,
-        env: {},
-      },
+      fix: null,
     },
   };
 }

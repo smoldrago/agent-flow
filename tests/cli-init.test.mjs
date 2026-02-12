@@ -93,6 +93,15 @@ test("init detects node profile and updates package scripts", () => {
   assert.equal(config.stages.gate.command, "npm run gates");
 });
 
+test("init generic profile omits fix stage until gate is configured", () => {
+  const cwd = makeTmpRepo();
+  const result = runCli(["init", "--profile", "generic", "--yes"], cwd);
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+
+  const config = JSON.parse(readFileSync(join(cwd, "agentflow.json"), "utf8"));
+  assert.equal(config.stages.fix, null);
+});
+
 test("init supports python profile template", () => {
   const cwd = makeTmpRepo();
   const result = runCli(["init", "--profile", "python", "--yes"], cwd);
