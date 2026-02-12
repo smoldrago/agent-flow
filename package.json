@@ -2,10 +2,13 @@
   "name": "agent-flow",
   "version": "0.1.0",
   "private": true,
-  "description": "Spec-first repository for the Agent Flow orchestration package",
+  "description": "Reusable autonomous development orchestration for Pi-based workflows",
   "type": "module",
+  "bin": {
+    "agent-flow": "./src/cli.mjs"
+  },
   "scripts": {
-    "spec:check": "node -e \"console.log('Spec repository: no runtime implementation yet')\""
+    "test": "node --test tests/**/*.test.mjs"
   },
   "license": "MIT"
 }
