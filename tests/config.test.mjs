@@ -55,6 +55,47 @@ test("parseAgentFlowConfig rejects legacy/unknown fields by shape validation", (
   );
 });
 
+test("parseAgentFlowConfig supports workspace config", () => {
+  const config = parseAgentFlowConfig({
+    version: 1,
+    maxIterations: 1,
+    artifactsDir: "artifacts",
+    workspace: {
+      mode: "worktree",
+      baseRef: "HEAD",
+      cleanOnExit: true,
+    },
+    stages: {
+      gate: {
+        command: "echo hi",
+        timeoutMs: 50,
+      },
+    },
+  });
+
+  assert.equal(config.workspace.mode, "worktree");
+  assert.equal(config.workspace.baseRef, "HEAD");
+});
+
+test("parseAgentFlowConfig rejects invalid workspace mode", () => {
+  assert.throws(() =>
+    parseAgentFlowConfig({
+      version: 1,
+      maxIterations: 1,
+      artifactsDir: "artifacts",
+      workspace: {
+        mode: "sandbox",
+      },
+      stages: {
+        gate: {
+          command: "echo hi",
+          timeoutMs: 50,
+        },
+      },
+    })
+  );
+});
+
 test("parseAgentFlowConfig normalizes env values to strings", () => {
   const config = parseAgentFlowConfig({
     version: 1,

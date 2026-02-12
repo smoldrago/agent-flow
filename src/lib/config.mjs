@@ -40,6 +40,39 @@ function parseStage(input, label) {
   };
 }
 
+function parseWorkspace(input) {
+  if (input == null) {
+    return {
+      mode: "inplace",
+      baseRef: "HEAD",
+      path: "",
+      cleanOnExit: true,
+    };
+  }
+
+  ensureObject(input, "config.workspace");
+
+  const mode = input.mode || "inplace";
+  if (mode !== "inplace" && mode !== "worktree") {
+    throw new Error("config.workspace.mode must be one of: inplace, worktree");
+  }
+
+  if (input.path != null && (typeof input.path !== "string" || !input.path.trim())) {
+    throw new Error("config.workspace.path must be a non-empty string when provided");
+  }
+
+  if (input.baseRef != null && (typeof input.baseRef !== "string" || !input.baseRef.trim())) {
+    throw new Error("config.workspace.baseRef must be a non-empty string when provided");
+  }
+
+  return {
+    mode,
+    baseRef: typeof input.baseRef === "string" && input.baseRef.trim() ? input.baseRef.trim() : "HEAD",
+    path: typeof input.path === "string" && input.path.trim() ? input.path.trim() : "",
+    cleanOnExit: input.cleanOnExit !== false,
+  };
+}
+
 export function parseAgentFlowConfig(raw) {
   ensureObject(raw, "config");
 
@@ -67,6 +100,7 @@ export function parseAgentFlowConfig(raw) {
     maxIterations,
     artifactsDir: raw.artifactsDir,
     stopOnFixFailure: raw.stopOnFixFailure !== false,
+    workspace: parseWorkspace(raw.workspace),
     stages: {
       gate,
       fix,
