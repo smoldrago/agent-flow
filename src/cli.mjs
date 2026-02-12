@@ -5,6 +5,7 @@ import { isAbsolute, resolve } from "node:path";
 
 import { parseConfigJson } from "./lib/config.mjs";
 import { runDoctorChecks, parseDoctorArgs } from "./lib/doctor.mjs";
+import { exportSummaryReport, parseExportArgs } from "./lib/export.mjs";
 import { parseInitArgs, loadRequirements, initRepository } from "./lib/init.mjs";
 import { runAgentLoop } from "./lib/run-loop.mjs";
 
@@ -22,6 +23,7 @@ function usage() {
     "  agent-flow init [options]",
     "  agent-flow run [--config <path>]",
     "  agent-flow doctor [--config <path>]",
+    "  agent-flow export [--summary <path>] [--out <path>]",
   ].join("\n");
 }
 
@@ -128,6 +130,22 @@ async function handleDoctor(argv) {
   process.exit(0);
 }
 
+async function handleExport(argv) {
+  const cwd = process.cwd();
+  const args = parseExportArgs(argv);
+  const result = exportSummaryReport({
+    cwd,
+    summaryPath: args.summaryPath,
+    outPath: args.outPath,
+  });
+
+  if (result.outputPath) {
+    console.log(`exported report: ${result.outputPath}`);
+  } else {
+    process.stdout.write(result.payload);
+  }
+}
+
 async function main() {
   const argv = process.argv.slice(2);
   const command = argv[0];
@@ -155,6 +173,11 @@ async function main() {
         fail(String(error?.message || error), 2);
       }
       return;
+    }
+
+    if (command === "export") {
+      await handleExport(argv.slice(1));
+      process.exit(0);
     }
 
     throw new Error(`Unknown command: ${command}\n\n${usage()}`);
