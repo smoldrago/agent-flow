@@ -113,6 +113,8 @@ test("init writes pi fixer adapter script with executable permission", () => {
   assert.match(script, /AGENT_LOOP_ITERATION/);
   assert.match(script, /AGENT_LOOP_GATE_LOG/);
   assert.match(script, /pi -p/);
+  assert.match(script, /--tools/);
+  assert.match(script, /PI_FIXER_TIMEOUT_SEC/);
 
   const mode = statSync(workerPath).mode & 0o777;
   assert.equal(mode, 0o755);
