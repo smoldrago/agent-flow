@@ -2,54 +2,95 @@
 
 Reusable autonomous development orchestration for Pi-based coding workflows.
 
-This repository is the **v1 spec and build plan** for a portable, config-driven loop engine that works across projects:
+Agent Flow gives repositories a deterministic, agent-readable automation contract:
 
-- bootstrap any repo (`init`)
-- run deterministic loops (`run`)
-- validate environment/config (`doctor`)
-- use Pi as a worker (fixer/planner), without hardcoding logic into each target repo
+- `agent-flow init` → bootstrap repo policy and contracts
+- `agent-flow doctor` → validate readiness
+- `agent-flow run` → execute gate/fix loop with artifacts
 
-## Why this exists
+## Status
 
-Pi is intentionally minimal and extensible. Agent Flow provides a reusable orchestration layer on top of Pi primitives so you can run the same development automation in:
+v1 CLI is implemented in this repository according to `SPEC.md`.
 
-- local interactive sessions
-- CI
-- remote self-hosted runners
+## Install (local dev)
 
-## Scope
-
-This repo currently contains the **finalized v1 contract** and templates/examples, not production implementation code yet.
-
-- Full spec: [`SPEC.md`](./SPEC.md)
-- Examples: [`examples/`](./examples)
-
-## v1 deliverables
-
-1. `agent-flow init`
-2. `agent-flow run`
-3. `agent-flow doctor`
-4. Repo contract (`agentflow.json`, managed AGENTS block, prompts, artifacts)
-5. Pi fixer adapter (CLI mode first)
-
-## Quick visualization
-
-```text
-Requirements + Repo state
-          |
-          v
-   agent-flow init
-   - writes config/contracts
-   - optional SPEC.md
-          |
-          v
-    agent-flow run
-  gate -> fix -> gate ...
-          |
-          v
- artifacts + exit code
+```bash
+npm install
 ```
 
-## Next step
+Use via Node directly during development:
 
-Implement the CLI in this repo following `SPEC.md` acceptance criteria and milestones.
+```bash
+node src/cli.mjs --help
+```
+
+Or from package bin after linking/installing:
+
+```bash
+agent-flow --help
+```
+
+## Commands
+
+### `agent-flow init`
+
+Bootstraps a repository with:
+
+- `agentflow.json`
+- managed block in `AGENTS.md`
+- `.agentflow/prompts/fix-from-gates.md`
+- `.agentflow/fix-worker-pi.sh`
+- `.agentflow/bootstrap-report.json`
+- `SPEC.md` (when repo is empty or `--with-spec`)
+
+Example:
+
+```bash
+agent-flow init --requirements "Build a billing sync CLI" --with-spec --yes
+```
+
+### `agent-flow doctor`
+
+Runs preflight checks:
+
+- config validity
+- required stage binaries
+- Pi availability for Pi-based fixer
+- Docker availability (warning only)
+
+Example:
+
+```bash
+agent-flow doctor
+```
+
+### `agent-flow run`
+
+Runs deterministic loop from config:
+
+```text
+gate -> fix -> gate -> ...
+```
+
+Artifacts are written to `artifacts/agent-flow` by default.
+
+Example:
+
+```bash
+agent-flow run
+agent-flow run --config .agentflow/profiles/strict.json
+```
+
+## Test
+
+```bash
+npm test
+```
+
+The test suite covers config validation, run loop behavior, init idempotency/contracts, doctor exit-code behavior, and CLI integration paths.
+
+## Specification and Plan
+
+- Final v1 contract: [`SPEC.md`](./SPEC.md)
+- Implementation checklist: [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md)
+- Examples/templates: [`examples/`](./examples)
