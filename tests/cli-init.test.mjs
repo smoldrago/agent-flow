@@ -124,6 +124,9 @@ test("init writes pi fixer adapter script with executable permission", () => {
   assert.match(script, /pi -p/);
   assert.match(script, /--tools/);
   assert.match(script, /PI_FIXER_TIMEOUT_SEC/);
+  assert.match(script, /PI_FIXER_MODE/);
+  assert.match(script, /--mode json/);
+  assert.match(script, /pi-fixer-events-iter/);
 
   const mode = statSync(workerPath).mode & 0o777;
   assert.equal(mode, 0o755);
