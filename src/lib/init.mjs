@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 const AGENT_FLOW_START = "<!-- agent-flow:start -->";
@@ -189,11 +189,15 @@ function writePromptTemplates(cwd) {
         "PROMPT=${PROMPT//\{\{AGENT_LOOP_ITERATION\}\}/${AGENT_LOOP_ITERATION:-unknown}}",
         "PROMPT=${PROMPT//\{\{AGENT_LOOP_GATE_LOG\}\}/${AGENT_LOOP_GATE_LOG:-unknown}}",
         "",
-        "pi -p @AGENTS.md @SPEC.md \"$PROMPT\"",
+        "CONTEXT_ARGS=(@AGENTS.md)",
+        "if [ -f \"SPEC.md\" ]; then CONTEXT_ARGS+=(\"@SPEC.md\"); fi",
+        "pi -p \"${CONTEXT_ARGS[@]}\" \"$PROMPT\"",
       ].join("\n") + "\n",
       "utf8"
     );
   }
+
+  chmodSync(fixWorkerPath, 0o755);
 }
 
 function maybeWriteSpec(cwd, requirements, withSpec, repoWasEmpty) {

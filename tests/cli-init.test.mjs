@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync, readFileSync, existsSync } from "node:fs";
+import { mkdtempSync, writeFileSync, readFileSync, existsSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -91,6 +91,31 @@ test("init detects node profile and updates package scripts", () => {
 
   const config = JSON.parse(readFileSync(join(cwd, "agentflow.json"), "utf8"));
   assert.equal(config.stages.gate.command, "npm run gates");
+});
+
+test("init supports python profile template", () => {
+  const cwd = makeTmpRepo();
+  const result = runCli(["init", "--profile", "python", "--yes"], cwd);
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+
+  const config = JSON.parse(readFileSync(join(cwd, "agentflow.json"), "utf8"));
+  assert.equal(config.stages.gate.command, "pytest -q");
+});
+
+test("init writes pi fixer adapter script with executable permission", () => {
+  const cwd = makeTmpRepo();
+  const result = runCli(["init", "--yes"], cwd);
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+
+  const workerPath = join(cwd, ".agentflow", "fix-worker-pi.sh");
+  assert.ok(existsSync(workerPath));
+  const script = readFileSync(workerPath, "utf8");
+  assert.match(script, /AGENT_LOOP_ITERATION/);
+  assert.match(script, /AGENT_LOOP_GATE_LOG/);
+  assert.match(script, /pi -p/);
+
+  const mode = statSync(workerPath).mode & 0o777;
+  assert.equal(mode, 0o755);
 });
 
 test("init supports requirements-file input", () => {
