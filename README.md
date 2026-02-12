@@ -7,10 +7,16 @@ Agent Flow gives repositories a deterministic, agent-readable automation contrac
 - `agent-flow init` → bootstrap repo policy and contracts
 - `agent-flow doctor` → validate readiness
 - `agent-flow run` → execute gate/fix loop with artifacts
+- `agent-flow export` → normalize loop artifacts into a machine-readable report
 
 ## Status
 
 v1 CLI is implemented in this repository according to `SPEC.md`.
+
+v1.1 additions implemented:
+- optional git worktree isolation mode (`workspace.mode = "worktree"`)
+- Pi fixer JSON event logging mode (`PI_FIXER_MODE=json`)
+- `agent-flow export` report command
 
 ## Install (local dev)
 
@@ -79,6 +85,33 @@ Example:
 ```bash
 agent-flow run
 agent-flow run --config .agentflow/profiles/strict.json
+```
+
+Worktree isolation example (in `agentflow.json`):
+
+```json
+{
+  "workspace": {
+    "mode": "worktree",
+    "baseRef": "HEAD",
+    "cleanOnExit": true
+  }
+}
+```
+
+Pi fixer JSON mode example:
+
+```bash
+PI_FIXER_MODE=json PI_FIXER_EVENT_LOG_DIR=artifacts/agent-flow agent-flow run
+```
+
+### `agent-flow export`
+
+Converts `summary.json` into a normalized report for CI/remote orchestration:
+
+```bash
+agent-flow export
+agent-flow export --summary artifacts/agent-flow/summary.json --out artifacts/exports/report.json
 ```
 
 ## Test
