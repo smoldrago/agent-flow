@@ -36,3 +36,9 @@ This tracks implementation against `SPEC.md`.
 1. `agent-flow init --with-spec --requirements "..." --yes` produces expected files.
 2. `agent-flow doctor` returns 0 for healthy setup and 2 for validation/preflight failures.
 3. `agent-flow run` produces artifact contract and deterministic stop reason.
+
+## v1.1 Extensions (met)
+- [x] Add `agent-flow export` for normalized machine-readable run reports.
+- [x] Add optional git worktree isolation mode (`workspace.mode = "worktree"`).
+- [x] Add Pi fixer JSON event mode (`PI_FIXER_MODE=json`) with iteration-scoped logs.
+- [x] Add integration tests for export and worktree failure/success paths.
