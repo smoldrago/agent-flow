@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "name": "node-default",
+  "maxIterations": 4,
+  "artifactsDir": "artifacts/agent-flow",
+  "stopOnFixFailure": true,
+  "stages": {
+    "gate": {
+      "command": "npm run gates",
+      "timeoutMs": 720000,
+      "env": {}
+    },
+    "fix": {
+      "command": "bash .agentflow/fix-worker-pi.sh",
+      "timeoutMs": 1200000,
+      "env": {
+        "PI_THINKING": "medium"
+      }
+    }
+  }
+}

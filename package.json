@@ -1,0 +1,11 @@
+{
+  "name": "agent-flow",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Spec-first repository for the Agent Flow orchestration package",
+  "type": "module",
+  "scripts": {
+    "spec:check": "node -e \"console.log('Spec repository: no runtime implementation yet')\""
+  },
+  "license": "MIT"
+}

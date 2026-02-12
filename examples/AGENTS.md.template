@@ -1,0 +1,19 @@
+# AGENTS.md
+
+<!-- agent-flow:start -->
+## Agent Flow Contract
+
+- Main automation command: `agent-flow run`
+- Config source of truth: `agentflow.json`
+- Validate setup first with: `agent-flow doctor`
+- Definition of done: gate stage passes
+- Artifacts: `artifacts/agent-flow/`
+
+When patching:
+1. Read failing gate logs from current iteration.
+2. Apply smallest correct fix.
+3. Do not change behavior outside required scope.
+4. Re-run gates through the loop.
+
+If `SPEC.md` exists, treat it as product contract.
+<!-- agent-flow:end -->
