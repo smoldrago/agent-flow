@@ -1,6 +1,6 @@
 {
   "name": "agent-flow",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Reusable autonomous development orchestration for Pi-based workflows",
   "type": "module",
   "bin": {
