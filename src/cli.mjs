@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { isAbsolute, resolve } from "node:path";
 
 import { parseConfigJson } from "./lib/config.mjs";
+import { runDoctorChecks, parseDoctorArgs } from "./lib/doctor.mjs";
 import { parseInitArgs, loadRequirements, initRepository } from "./lib/init.mjs";
 import { runAgentLoop } from "./lib/run-loop.mjs";
 
@@ -103,6 +104,30 @@ async function handleInit(argv) {
   }
 }
 
+async function handleDoctor(argv) {
+  const cwd = process.cwd();
+  const args = parseDoctorArgs(argv);
+  const configPath = resolvePath(cwd, args.configPath);
+  const config = readAndParseConfig(configPath);
+
+  const health = runDoctorChecks(config);
+  if (!health.ok) {
+    for (const failure of health.failures) {
+      console.error(`doctor: fail: ${failure}`);
+    }
+    for (const warning of health.warnings) {
+      console.error(`doctor: warn: ${warning}`);
+    }
+    process.exit(2);
+  }
+
+  for (const warning of health.warnings) {
+    console.log(`doctor: warn: ${warning}`);
+  }
+  console.log("doctor: healthy");
+  process.exit(0);
+}
+
 async function main() {
   const argv = process.argv.slice(2);
   const command = argv[0];
@@ -121,6 +146,15 @@ async function main() {
     if (command === "init") {
       await handleInit(argv.slice(1));
       process.exit(0);
+    }
+
+    if (command === "doctor") {
+      try {
+        await handleDoctor(argv.slice(1));
+      } catch (error) {
+        fail(String(error?.message || error), 2);
+      }
+      return;
     }
 
     throw new Error(`Unknown command: ${command}\n\n${usage()}`);
