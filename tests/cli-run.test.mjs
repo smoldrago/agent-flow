@@ -78,6 +78,36 @@ test("cli run supports custom --config path", () => {
   assert.equal(result.status, 0, result.stderr || result.stdout);
 });
 
+test("cli run fails for worktree mode outside git repo", () => {
+  const cwd = makeTmpRepo();
+  writeFileSync(
+    join(cwd, "agentflow.json"),
+    JSON.stringify(
+      {
+        version: 1,
+        maxIterations: 1,
+        artifactsDir: "artifacts/agent-flow",
+        workspace: {
+          mode: "worktree",
+          cleanOnExit: true
+        },
+        stages: {
+          gate: {
+            command: "node -e \"process.exit(0)\"",
+            timeoutMs: 5000,
+          },
+        },
+      },
+      null,
+      2
+    )
+  );
+
+  const result = runCli(["run"], cwd);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Git worktree mode requires a git repository/);
+});
+
 test("cli run fails when config is missing", () => {
   const cwd = makeTmpRepo();
   const result = runCli(["run"], cwd);
